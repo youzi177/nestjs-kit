@@ -1,0 +1,32 @@
+services:
+  mysql:
+    image: mysql:9.7
+    container_name: nest-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?请配置 MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${DATABASE_NAME:-app_dev}
+      MYSQL_USER: ${MYSQL_USER:-app}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?请配置 MYSQL_PASSWORD}
+    ports:
+      - "127.0.0.1:${MYSQL_PORT:-3306}:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+  # 数据库管理面板
+  adminer:
+    image: adminer:latest
+    container_name: nest-adminer
+    restart: unless-stopped
+    # 控制容器启动顺序：启动 Adminer 之前，先启动 mysql 服务。
+    depends_on:
+      - mysql
+    # 设置 Adminer 登录页面中默认填写的服务器地址
+    environment:
+      ADMINER_DEFAULT_SERVER: mysql
+
+    ports:
+      - "127.0.0.1:${ADMINER_PORT:-8080}:8080"
+
+volumes:
+  mysql_data:
