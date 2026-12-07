@@ -24,10 +24,18 @@ cp .env.example .env
 
 ```shell
 # 开发环境
-docker compose -f docker-compose-mysql.yml --env-file .env.development up -d
+docker compose \
+  -f docker-compose-mysql.yml \
+  --env-file .env \
+  --env-file .env.development \
+  up -d
 
 # 生产环境
-docker compose -f docker-compose-mysql.yml --env-file .env.production up -d
+docker compose \
+  -f docker-compose-mysql.yml \
+  --env-file .env \
+  --env-file .env.production \
+  up -d
 
 # 查看容器
 docker compose -f docker-compose-mysql.yml ps
@@ -44,5 +52,46 @@ pnpm start:dev
 
 # 生产环境运行
 pnpm start:prod
+```
+
+数据库迁移（原有数据库，需要生成实体类）
+
+```shell
+pnpm exec typeorm-model-generator `
+  -h 192.168.2.138 `
+  -p 3306 `
+  -d app_dev `
+  -u youzi177 `
+  -x dev_password `
+  -e mysql `
+  -o ./src/entities `
+  --useRelation
+```
+
+生成之后只保留实体类文件，其他配置文件删除，然后在TypeOrmModule导入实体类即可
+
+```ts
+TypeOrmModule.forRootAsync({
+      imports: [ConfigModule], //引入ConfigModule
+      inject: [ConfigService], //注入ConfigService
+      useFactory: (configService: ConfigService): TypeOrmModuleOptions =>
+        ({
+          type: configService.get(ConfigEnum.DB_TYPE, 'mysql'),
+          //getOrThrow是必填，如果不存在会抛出异常，get则是可选不存在返回undefined，可以设置默认值get<number>(ConfigEnum.MYSQL_PORT, 3306)
+          host: configService.getOrThrow<string>(ConfigEnum.MYSQL_HOST),
+          port: configService.getOrThrow<number>(ConfigEnum.MYSQL_PORT),
+          username: configService.getOrThrow<string>(ConfigEnum.MYSQL_USER),
+          password: configService.getOrThrow<string>(ConfigEnum.MYSQL_PASSWORD),
+          database: configService.getOrThrow<string>(ConfigEnum.MYSQL_DATABASE),
+          // autoLoadEntities: true, // 需要在各个业务模块中注册实体TypeOrmModule.forFeature([Logs]),
+          entities: [User, Profile, Logs, Roles],
+          synchronize: configService.getOrThrow<boolean>(ConfigEnum.DB_SYNC), //同步本地的schema与数据库->初始化的时候使用
+          logging: ['error'], // 日志级别
+          // mysql2 驱动额外配置
+          extra: {
+            allowPublicKeyRetrieval: isDev,
+          },
+        }) as TypeOrmModuleOptions,
+    }),
 ```
 

@@ -1,32 +1,78 @@
 import { Injectable } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
-import { ConfigEnum } from '../enum/config.enum.js';
+import { InjectRepository } from '@nestjs/typeorm';
+import { User } from './user.entity.js';
+import { Repository } from 'typeorm';
+import { Logs } from '../logs/logs.entity.js';
 
 @Injectable()
 export class UsersService {
-  constructor(private readonly configService: ConfigService) {}
-  findAll() {
-    return {
-      code: 0,
-      data: [
-        {
-          id: 1,
-          username: 'admin',
-          env: this.configService.get(ConfigEnum.MYSQL_DATABASE),
-        },
-      ],
-      message: '获取用户列表成功',
-    };
+  constructor(
+    @InjectRepository(User)
+    private readonly userRepository: Repository<User>,
+    @InjectRepository(Logs)
+    private readonly logs: Repository<Logs>,
+  ) {}
+  // 查询所有用户
+  async findAll() {
+    return this.userRepository.find();
   }
-
-  createUser(username: string) {
-    return {
-      code: 0,
-      data: {
-        id: 2,
-        username,
+  // 查询一个用户
+  async find(id: number) {
+    return this.userRepository.findOne({ where: { id } });
+  }
+  // 创建一个用户
+  create(user: { username: string; password: string }) {
+    const userTmp = this.userRepository.create(user);
+    return this.userRepository.save(userTmp);
+  }
+  // 更新一个用户,Partial表示部分更新
+  update(id: number, user: Partial<User>) {
+    return this.userRepository.update(id, user);
+  }
+  // 删除一个用户
+  remove(id: number) {
+    return this.userRepository.delete(id);
+  }
+  // 查询用户详情
+  findProfile(id: number) {
+    return this.userRepository.findOne({
+      where: { id },
+      // 关联查询，查询user表中关联的profile数据
+      relations: { profile: true },
+      // 只查询profile表中的gender和photo字段，剔除其他字段
+      select: {
+        id: true,
+        username: true,
+        profile: {
+          gender: true,
+          photo: true,
+        },
       },
-      message: '添加用户成功',
-    };
+    });
+  }
+  // 查询日志
+  async findUserLogs(id: number) {
+    // const user = await this.find(id)
+    return this.logs.find({
+      where: { id },
+      // 关联查询
+      relations: { user: true },
+    });
+  }
+   findLogsByGroup(id: number) {
+    return (
+      this.logs
+        .createQueryBuilder('logs')
+        .select('logs.result', 'result')
+        .addSelect('COUNT(logs.result)', 'count')
+        .leftJoinAndSelect('logs.user', 'user')
+        .where('user.id = :id', { id })
+        .groupBy('logs.result')
+        // .orderBy('result', 'DESC')//根据result降序排列
+        .orderBy('count', 'DESC') //根据count降序排列
+        .addOrderBy('result', 'DESC') //根据result降序排列
+        .limit(1)
+        .getRawMany()
+    );
   }
 }

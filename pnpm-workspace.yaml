@@ -1,0 +1,2 @@
+minimumReleaseAgeExclude:
+  - '@youzi177/typeorm-model-generator@0.5.0'
