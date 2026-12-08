@@ -7,7 +7,7 @@ import {
   OneToOne,
   PrimaryGeneratedColumn,
 } from 'typeorm';
-import { Logs } from '../logs/logs.entity.js';
+import { Logs } from '../logger/logs.entity.js';
 import type { Relation } from 'typeorm';
 import { Roles } from '../roles/roles.entity.js';
 import { Profile } from './profile.entity.js';
@@ -15,7 +15,7 @@ import { Profile } from './profile.entity.js';
 export class User {
   @PrimaryGeneratedColumn()
   id: number;
-  @Column()
+  @Column({ unique: true })
   username: string;
   @Column()
   password: string;

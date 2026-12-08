@@ -1,8 +1,8 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { User } from './user.entity.js';
 import { Repository } from 'typeorm';
-import { Logs } from '../logs/logs.entity.js';
+import { Logs } from '../logger/logs.entity.js';
 
 @Injectable()
 export class UsersService {
@@ -14,6 +14,10 @@ export class UsersService {
   ) {}
   // 查询所有用户
   async findAll() {
+    const user = { isAdmin: false };
+    if (!user.isAdmin) {
+      throw new UnauthorizedException('没有权限');
+    }
     return this.userRepository.find();
   }
   // 查询一个用户
@@ -59,7 +63,7 @@ export class UsersService {
       relations: { user: true },
     });
   }
-   findLogsByGroup(id: number) {
+  findLogsByGroup(id: number) {
     return (
       this.logs
         .createQueryBuilder('logs')

@@ -3,10 +3,10 @@ import { UsersController } from './users.controller.js';
 import { UsersService } from './users.service.js';
 import { User } from './user.entity.js';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { Logs } from '../logs/logs.entity.js';
+import { Logs } from '../logger/logs.entity.js';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([User,Logs])], // Import the TypeOrmModule and register the User entity
+  imports: [TypeOrmModule.forFeature([User, Logs])], // Import the TypeOrmModule and register the User entity
   controllers: [UsersController],
   providers: [UsersService],
 })

@@ -10,3 +10,8 @@ export enum ConfigEnum {
   DB_TYPE = 'DB_TYPE',
   DB_SYNC = 'DB_SYNC',
 }
+export enum LogEnum {
+  //这是日志文件的枚举
+  //对应env文件的key，避免硬编码
+  LOG_ON = 'LOG_ON',
+}
