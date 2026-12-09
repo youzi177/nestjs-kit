@@ -5,9 +5,9 @@ services:
     restart: unless-stopped
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?请配置 MYSQL_ROOT_PASSWORD}
-      MYSQL_DATABASE: ${DATABASE_NAME:-app_dev}
-      MYSQL_USER: ${MYSQL_USER:-app}
-      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?请配置 MYSQL_PASSWORD}
+      MYSQL_DATABASE: ${DB_DATABASE:-app_dev}
+      MYSQL_USER: ${ DB_USER:-app}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?请配置 MYSQL_PASSWORD}
     ports:
       - "127.0.0.1:${MYSQL_PORT:-3306}:3306"
     volumes:
