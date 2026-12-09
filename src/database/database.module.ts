@@ -6,7 +6,7 @@ import { User } from '../users/user.entity.js';
 import { Profile } from '../users/profile.entity.js';
 import { Logs } from '../logger/logs.entity.js';
 import { Roles } from '../roles/roles.entity.js';
-import { ConfigEnum } from '../enum/config.enum.js';
+import { ConfigEnum } from '../config/config.enum.js';
 
 const isDev = process.env.NODE_ENV === 'development';
 

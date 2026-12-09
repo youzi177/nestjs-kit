@@ -2,7 +2,7 @@ import { Module } from '@nestjs/common';
 import { join } from 'node:path';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { LoggerModule } from 'nestjs-pino';
-import { LogEnum } from '../enum/config.enum.js';
+import { LogEnum } from '../config/config.enum.js';
 
 // 日志文件滚动配置
 const createRollOptions = (filename: string) => ({

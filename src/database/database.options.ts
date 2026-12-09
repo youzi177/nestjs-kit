@@ -1,24 +1,32 @@
 import type { TypeOrmModuleOptions } from '@nestjs/typeorm';
 import type { DataSourceOptions } from 'typeorm';
-
-// 支持的数据库类型
-type SupportedDatabaseType = 'mysql' | 'mariadb' | 'postgres' | 'cockroachdb' | 'mssql';
+import { DatabaseType } from './database.type.js';
+import { ConfigEnum } from '../config/config.enum.js';
 
 // 配置读取函数类型
-type ConfigGetter = (key: string) => string | number | undefined;
+type ConfigGetter = (key: ConfigEnum) => string | number | undefined;
+
+// 判断是否为支持的数据库类型
+function isDatabaseType(value: string): value is DatabaseType {
+  return Object.values(DatabaseType).some((type) => type === value);
+}
 
 // 获取数据库默认端口
-function getDefaultPort(type: string): number {
+function getDefaultPort(type: DatabaseType): number {
   switch (type) {
-    case 'mysql':
-    case 'mariadb':
+    case DatabaseType.MYSQL:
+    case DatabaseType.MARIADB:
       return 3306;
-    case 'postgres':
+
+    case DatabaseType.POSTGRES:
       return 5432;
-    case 'cockroachdb':
+
+    case DatabaseType.COCKROACHDB:
       return 26257;
-    case 'mssql':
+
+    case DatabaseType.MSSQL:
       return 1433;
+
     default:
       throw new Error(`Unsupported database type: ${type}`);
   }
@@ -27,66 +35,73 @@ function getDefaultPort(type: string): number {
 // 创建基础数据库配置（内部使用）
 function createBaseDatabaseOptions(get: ConfigGetter): DataSourceOptions {
   // 获取必填配置
-  const required = (key: string): string => {
+  const required = (key: ConfigEnum): string => {
     const value = get(key);
+
     if (value === undefined || value === '') {
       throw new Error(`Missing environment variable: ${key}`);
     }
+
     return String(value);
   };
+
   // 数据库类型
-  const dbType = required('DB_TYPE');
+  const dbType = required(ConfigEnum.DB_TYPE);
+
+  if (!isDatabaseType(dbType)) {
+    throw new Error(`Unsupported database type: ${dbType}`);
+  }
+
   // 数据库端口
-  const port = Number(get('DB_PORT') ?? getDefaultPort(dbType));
+  const port = Number(get(ConfigEnum.DB_PORT) ?? getDefaultPort(dbType));
+
   if (!Number.isInteger(port) || port < 1 || port > 65535) {
     throw new Error('Invalid DB_PORT');
   }
+
   // 公共连接参数
   const commonOptions = {
-    host: required('DB_HOST'),
+    host: required(ConfigEnum.DB_HOST),
     port,
-    username: required('DB_USER'),
-    password: required('DB_PASSWORD'),
-    database: required('DB_DATABASE'),
+    username: required(ConfigEnum.DB_USER),
+    password: required(ConfigEnum.DB_PASSWORD),
+    database: required(ConfigEnum.DB_DATABASE),
     synchronize: false,
   };
+
   // 根据数据库类型创建配置
-  switch (dbType as SupportedDatabaseType) {
-    case 'mysql':
+  switch (dbType) {
+    case DatabaseType.MYSQL:
       return {
-        type: 'mysql',
+        type: DatabaseType.MYSQL,
         ...commonOptions,
       };
 
-    case 'mariadb':
+    case DatabaseType.MARIADB:
       return {
-        type: 'mariadb',
+        type: DatabaseType.MARIADB,
         ...commonOptions,
       };
 
-    case 'postgres':
+    case DatabaseType.POSTGRES:
       return {
-        type: 'postgres',
+        type: DatabaseType.POSTGRES,
         ...commonOptions,
       };
 
-    case 'cockroachdb':
+    case DatabaseType.COCKROACHDB:
       return {
-        type: 'cockroachdb',
+        type: DatabaseType.COCKROACHDB,
         ...commonOptions,
         // 是否启用时光旅行查询
-        // timeTravelQueries 是 CockroachDB 专属配置，用于支持查询历史时间点的数据
         timeTravelQueries: false,
       };
 
-    case 'mssql':
+    case DatabaseType.MSSQL:
       return {
-        type: 'mssql',
+        type: DatabaseType.MSSQL,
         ...commonOptions,
       };
-
-    default:
-      throw new Error(`Unsupported database type: ${dbType}`);
   }
 }
 
