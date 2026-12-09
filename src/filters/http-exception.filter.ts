@@ -23,7 +23,11 @@ export class HttpExceptionFilter implements ExceptionFilter {
 
     const path = httpAdapter.getRequestUrl(request);
 
-    const message = exception instanceof HttpException ? exception.getResponse() : 'Internal server error';
+    const exceptionResponse = exception instanceof HttpException ? exception.getResponse() : 'Internal server error';
+    const message =
+      typeof exceptionResponse === 'string'
+        ? exceptionResponse
+        : ((exceptionResponse as { message?: string | string[] }).message ?? 'Internal server error');
 
     // 记录异常日志
     if (statusCode >= 500) {
