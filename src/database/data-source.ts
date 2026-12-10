@@ -2,7 +2,6 @@ import { resolve } from 'node:path';
 import { config as loadEnv } from 'dotenv';
 import { DataSource } from 'typeorm';
 import { createCliDatabaseOptions } from './database.options.js';
-
 // 获取运行环境，默认 development
 const nodeEnv = process.env.NODE_ENV ?? 'development';
 
@@ -11,11 +10,14 @@ if (!['development', 'production'].includes(nodeEnv)) {
   throw new Error(`Invalid NODE_ENV: ${nodeEnv}`);
 }
 
-// 加载对应环境的 dotenv 文件
-const envFilePath = resolve(process.cwd(), `.env.${nodeEnv}`);
-
+// 先加载环境专属配置
 loadEnv({
-  path: envFilePath,
+  path: resolve(process.cwd(), `.env.${nodeEnv}`),
+});
+
+// 再加载公共配置
+loadEnv({
+  path: resolve(process.cwd(), '.env'),
 });
 
 // 判断当前运行的是 TypeScript 源码还是编译后的 JavaScript

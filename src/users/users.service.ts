@@ -14,10 +14,10 @@ export class UsersService {
   ) {}
   // 查询所有用户
   async findAll() {
-    const user = { isAdmin: false };
-    if (!user.isAdmin) {
-      throw new UnauthorizedException('没有权限');
-    }
+    // const user = { isAdmin: false };
+    // if (!user.isAdmin) {
+    //   throw new UnauthorizedException('没有权限');
+    // }
     return this.userRepository.find();
   }
   // 查询一个用户
