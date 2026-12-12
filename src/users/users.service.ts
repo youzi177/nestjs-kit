@@ -43,7 +43,7 @@ export class UsersService {
   }
   // 创建一个用户
   async create(user: { username: string; password: string }) {
-    // 查询默认用户角色和基本信息
+    // 查询默认用户角色
     const role = await this.rolesRepository.findOneBy({ name: '普通用户' });
     if (!role) {
       throw new InternalServerErrorException('默认用户角色未配置');
@@ -56,8 +56,13 @@ export class UsersService {
     return this.userRepository.save(userTmp);
   }
   // 更新一个用户,Partial表示部分更新
-  update(id: number, user: Partial<User>) {
-    return this.userRepository.update(id, user);
+ async update(id: number, user: Partial<User>) {
+    const userTemp = await this.findProfile(id);
+    if (!userTemp) {
+      throw new NotFoundException('用户不存在');
+    }
+    const newUser = this.userRepository.merge(userTemp, user);
+    return this.userRepository.save(newUser);
   }
   // 删除一个用户
   async removeUser(id: number) {
@@ -78,14 +83,14 @@ export class UsersService {
       // 关联查询，查询user表中关联的profile数据
       relations: { profile: true },
       // 只查询profile表中的gender和photo字段，剔除其他字段
-      select: {
-        id: true,
-        username: true,
-        profile: {
-          gender: true,
-          photo: true,
-        },
-      },
+      // select: {
+      //   id: true,
+      //   username: true,
+      //   profile: {
+      //     gender: true,
+      //     photo: true,
+      //   },
+      // },
     });
   }
   // 查询日志
