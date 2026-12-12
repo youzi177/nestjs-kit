@@ -17,7 +17,7 @@ export class getUserDto {
   @Type(() => Number)
   @IsInt({ message: 'page 必须是整数' })
   @Min(1, { message: 'page 最小为 1' })
-  page: number;
+  page: number = 1;
 
   @Transform(({ value }) => toQueryNumber(value), { toClassOnly: true })
   @ValidateIf((_, value) => value !== undefined)
