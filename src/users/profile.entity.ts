@@ -1,23 +1,15 @@
-import {
-  AfterRemove,
-  BeforeRemove,
-  Column,
-  Entity,
-  JoinColumn,
-  OneToOne,
-  PrimaryGeneratedColumn,
-} from 'typeorm';
+import { AfterRemove, BeforeRemove, Column, Entity, JoinColumn, OneToOne, PrimaryGeneratedColumn } from 'typeorm';
 import type { Relation } from 'typeorm';
 import { User } from './user.entity.js';
 @Entity()
 export class Profile {
   @PrimaryGeneratedColumn()
   id: number;
-  @Column()
+  @Column({ default: 1 })
   gender: number;
-  @Column()
+  @Column({ default: 'https://i.pravatar.cc/300' })
   photo: string;
-  @Column()
+  @Column({ default: '' })
   address: string;
 
   @OneToOne(() => User, (user) => user.profile)

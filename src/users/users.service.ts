@@ -1,10 +1,11 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { User } from './user.entity.js';
 import { Repository } from 'typeorm';
 import { Logs } from '../logger/logs.entity.js';
 import { getUserDto } from './dto/getUser.dto.js';
 import { conditonUtils } from '../utils/db.helper.js';
+import { Roles } from '../roles/roles.entity.js';
 
 @Injectable()
 export class UsersService {
@@ -13,6 +14,8 @@ export class UsersService {
     private readonly userRepository: Repository<User>,
     @InjectRepository(Logs)
     private readonly logs: Repository<Logs>,
+    @InjectRepository(Roles)
+    private readonly rolesRepository: Repository<Roles>,
   ) {}
   // 按照条件查询范围用户
   async findAll(query: getUserDto): Promise<User[]> {
@@ -39,8 +42,17 @@ export class UsersService {
     return this.userRepository.findOne({ where: { id }, relations: { profile: true, logs: true, roles: true } });
   }
   // 创建一个用户
-  create(user: { username: string; password: string }) {
-    const userTmp = this.userRepository.create(user);
+  async create(user: { username: string; password: string }) {
+    // 查询默认用户角色和基本信息
+    const role = await this.rolesRepository.findOneBy({ name: '普通用户' });
+    if (!role) {
+      throw new InternalServerErrorException('默认用户角色未配置');
+    }
+    const userTmp = this.userRepository.create({
+      ...user,
+      profile: {},
+      roles: [role],
+    });
     return this.userRepository.save(userTmp);
   }
   // 更新一个用户,Partial表示部分更新

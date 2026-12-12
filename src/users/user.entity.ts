@@ -22,12 +22,12 @@ export class User {
   @Column()
   password: string;
 
-  @OneToOne(() => Profile, (profile) => profile.user, { cascade: ['remove'] })
+  @OneToOne(() => Profile, (profile) => profile.user, { cascade: true })
   profile: Relation<Profile>;
 
   // 一对多关系：一个用户多个日志
   // Relation解决ESM依赖循环问题，否则会报错
-  @OneToMany(() => Logs, (logs) => logs.user, { cascade: ['remove'] })
+  @OneToMany(() => Logs, (logs) => logs.user, { cascade:true })
   logs: Relation<Logs[]>;
 
   // 多对多关系
