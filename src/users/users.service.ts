@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { User } from './user.entity.js';
 import { Repository } from 'typeorm';
@@ -36,7 +36,7 @@ export class UsersService {
   }
   // 查询一个用户
   async find(id: number) {
-    return this.userRepository.findOne({ where: { id } });
+    return this.userRepository.findOne({ where: { id }, relations: { profile: true, logs: true, roles: true } });
   }
   // 创建一个用户
   create(user: { username: string; password: string }) {
@@ -48,8 +48,16 @@ export class UsersService {
     return this.userRepository.update(id, user);
   }
   // 删除一个用户
-  remove(id: number) {
-    return this.userRepository.delete(id);
+  async removeUser(id: number) {
+    // 删除关联的用户信息和日志信息
+    const user = await this.userRepository.findOne({
+      where: { id },
+      relations: { profile: true, logs: true },
+    });
+    if (!user) {
+      throw new NotFoundException('用户不存在');
+    }
+    return this.userRepository.remove(user);
   }
   // 查询用户详情
   findProfile(id: number) {

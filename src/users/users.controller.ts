@@ -2,8 +2,7 @@ import { Body, Controller, Delete, Get, Param, ParseIntPipe, Patch, Post, Query 
 import { UsersService } from './users.service.js';
 import { User } from './user.entity.js';
 import { CreateUserDto } from './dto/createUser.dto.js';
-import  { getUserDto } from './dto/getUser.dto.js';
-
+import { getUserDto } from './dto/getUser.dto.js';
 
 @Controller('users')
 export class UsersController {
@@ -14,13 +13,13 @@ export class UsersController {
     // 前端传回来的都是string
     console.log('🚀 ~ UsersController ~ getUsers ~ query:', query);
     // 页码 每条页数 查询条件（username，role，gender）sort排序
-  
+
     return this.usersService.findAll(query);
   }
   // 获取单用户信息
   @Get(':id')
-  getUser() {
-    return 'hello world';
+  getUser(@Param('id', ParseIntPipe) id: number) {
+    return this.usersService.find(id);
   }
   // 添加用户
   @Post()
@@ -35,7 +34,7 @@ export class UsersController {
   // 删除用户
   @Delete(':id')
   deleteUser(@Param('id', ParseIntPipe) id: number) {
-    return this.usersService.remove(id);
+    return this.usersService.removeUser(id);
   }
   // 查询用户信息
   @Get(':id/profile')

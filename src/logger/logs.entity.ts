@@ -1,4 +1,4 @@
-import { Column, Entity, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
+import { AfterRemove, BeforeRemove, Column, Entity, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
 import type { Relation } from 'typeorm';
 import { User } from '../users/user.entity.js';
 
@@ -23,4 +23,14 @@ export class Logs {
   @ManyToOne(() => User, (user) => user.logs)
   // @JoinColumn({}) //可写可不写，默认外键都是放在多的一方
   user: Relation<User>;
+
+  @BeforeRemove()
+  beforeRemove() {
+    console.log(`[Logs] BeforeRemove: id=${this.id}`);
+  }
+
+  @AfterRemove()
+  afterRemove() {
+    console.log('[Logs] AfterRemove: log removed');
+  }
 }

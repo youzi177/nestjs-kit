@@ -1,4 +1,6 @@
 import {
+  AfterRemove,
+  BeforeRemove,
   Column,
   Entity,
   JoinColumn,
@@ -21,4 +23,14 @@ export class Profile {
   @OneToOne(() => User, (user) => user.profile)
   @JoinColumn()
   user: Relation<User>;
+
+  @BeforeRemove()
+  beforeRemove() {
+    console.log(`[Profile] BeforeRemove: id=${this.id}`);
+  }
+
+  @AfterRemove()
+  afterRemove() {
+    console.log('[Profile] AfterRemove: profile removed');
+  }
 }
