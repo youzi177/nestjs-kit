@@ -20,7 +20,7 @@ async function bootstrap() {
   // 全局拦截器
   app.useGlobalPipes(
     new ValidationPipe({
-      whitelist: true, //严格模式，去除不存在的字段
+     whitelist: true, //严格模式，去除不存在的字段
       transform: true,
     }),
   );

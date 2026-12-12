@@ -1,6 +1,7 @@
 import { Body, Controller, Delete, Get, Param, ParseIntPipe, Patch, Post, Query } from '@nestjs/common';
 import { UsersService } from './users.service.js';
 import { User } from './user.entity.js';
+import { CreateUserDto } from './dto/createUser.dto.js';
 import  { getUserDto } from './dto/getUser.dto.js';
 
 
@@ -23,7 +24,7 @@ export class UsersController {
   }
   // 添加用户
   @Post()
-  addUser(@Body() body: User) {
+  addUser(@Body() body: CreateUserDto) {
     return this.usersService.create(body);
   }
   // 更新用户
