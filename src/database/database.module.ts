@@ -22,7 +22,7 @@ const isDev = process.env.NODE_ENV === 'development';
         // autoLoadEntities: true, // 需要在各个业务模块中注册实体TypeOrmModule.forFeature([Logs]),
         entities: [User, Profile, Logs, Roles],
         synchronize: config.getOrThrow<boolean>(ConfigEnum.DB_SYNC), //同步本地的schema与数据库->初始化的时候使用
-        logging: isDev ? ['error', 'warn'] : false, // 日志级别，开发环境记录错误日志，生产环境不记录
+        logging: isDev, // 日志级别，开发环境记录错误日志，生产环境不记录
         maxQueryExecutionTime: 1000, // 慢查询超过 1 秒时记录
         // 数据库连接失败时无限重试
         retryAttempts: Infinity,

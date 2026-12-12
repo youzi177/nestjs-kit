@@ -1,8 +1,10 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { User } from './user.entity.js';
 import { Repository } from 'typeorm';
 import { Logs } from '../logger/logs.entity.js';
+import { getUserDto } from './dto/getUser.dto.js';
+import { conditonUtils } from '../utils/db.helper.js';
 
 @Injectable()
 export class UsersService {
@@ -12,13 +14,25 @@ export class UsersService {
     @InjectRepository(Logs)
     private readonly logs: Repository<Logs>,
   ) {}
-  // 查询所有用户
-  async findAll() {
-    // const user = { isAdmin: false };
-    // if (!user.isAdmin) {
-    //   throw new UnauthorizedException('没有权限');
-    // }
-    return this.userRepository.find();
+  // 按照条件查询范围用户
+  async findAll(query: getUserDto): Promise<User[]> {
+    const { limit, page, username, gender, role } = query;
+    const take = limit || 10;
+    const skip = ((page || 1) - 1) * take;
+    // 进阶查询封装
+    // obj是可选的参数，如果传了就使用，没有传就使用默认值
+    const obj = {
+      'user.username': username,
+      'profile.gender': gender,
+      'roles.name': role,
+    };
+    const builder = this.userRepository
+      .createQueryBuilder('user')
+      .leftJoinAndSelect('user.profile', 'profile')
+      .leftJoinAndSelect('user.roles', 'roles')
+      .take(take)
+      .skip(skip);
+    return conditonUtils<User>(builder, obj).getMany();
   }
   // 查询一个用户
   async find(id: number) {
